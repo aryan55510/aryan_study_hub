@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARYAN - مملكة أريان</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial}
+body{margin:0;background:#0a1226;color:#fff}
+button{cursor:pointer}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#0f1e3a;border:1px solid #1e5a8a;border-radius:20px;padding:24px;max-width:520px;width:100%;text-align:center}
+.card input{width:100%;padding:14px;border-radius:12px;border:1px solid #1e5a8a;background:#0a1730;color:#fff;font-size:16px}
+.btn{width:100%;background:#0ea5e9;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:18px;margin-top:14px}
+header{padding:16px;text-align:center}
+.logo{display:inline-block;background:linear-gradient(135deg,#4fd1ff,#ffb400);color:#000;font-weight:900;padding:10px 18px;border-radius:12px;font-size:22px}
+.sub{color:#ffb400}
+.student{display:inline-block;border:1px solid #2dd4ff;padding:8px 16px;border-radius:20px;background:#0f1e3a;margin-top:10px}
+.timer{margin:10px auto;width:fit-content;background:#10203f;border:1px solid #1e3a5f;padding:8px 18px;border-radius:20px;color:#ffb400;font-weight:800}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:12px}
+.bar button{white-space:nowrap;background:#0f1e3a;border:1px solid #1e3a5f;color:#fff;padding:10px 16px;border-radius:20px}
+.bar button.active{background:#38bdf8;color:#000;font-weight:800}
+.box{margin:12px;background:#12203f;border:1px solid #1e3a5f;border-radius:18px;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1;padding:12px;border-radius:12px;border:1px solid #1e3a5f;background:#0f1e3a;color:#fff}
+.tabs button.active{background:#38bdf8;color:#000;font-weight:800}
+.q{background:#0a1730;border:1px solid #1e3a5f;border-radius:14px;padding:14px;margin:12px 0}
+.q label{display:block;background:#0f1e3a;border:1px solid #1e3a5f;padding:10px;border-radius:10px;margin:7px 0}
+.q input{accent-color:#38bdf8}
+textarea{width:100%;min-height:70px;background:#0f1e3a;border:1px solid #1e3a5f;color:#fff;border-radius:10px;padding:10px}
+.hidden{display:none}.model{background:#1e293b;border-right:4px solid #38bdf8;padding:10px;border-radius:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login"><div class="card">
+<div style="font-size:24px;font-weight:900;color:#ffb400">👑 مرحباً بيكم في مملكة أريان 👑</div>
+<div style="color:#94a3b8;margin:6px 0 16px">أهلاً بيكم في منصتكم، ذاكروا واتميزوا 💪</div>
+<h2 style="color:#38bdf8;margin:0">ARYAN Study — تسجيل الدخول Hub</h2>
+<p style="color:#94a3b8">لا يمكن دخول الموقع إلا بعد كتابة اسمك الرباعي.</p>
+<label style="display:block;text-align:right;font-weight:700;margin:10px 0 8px">الاسم الرباعي</label>
+<input id="fullName" placeholder="اكتب اسمك الرباعي" autocomplete="off">
+<button type="button" class="btn" id="enterBtn">دخول إلى المنصة</button></div></div>
+<div id="mainSite" class="hidden">
+<header><div class="logo">ARYAN</div>
+<h1 style="margin:8px 0 2px">منصة ARYAN الدراسية</h1>
+<div class="sub">كلية الزراعة - جامعة سوهاج</div><br>
+<div class="student" id="studentName">الطالب: </div>
+<div class="timer">مؤقت الامتحان: <span id="timer">02:00:00</span></div></header>
+<div class="bar" id="subjectsBar"></div>
+<div class="box"><h2 id="subjectTitle"></h2><p id="subjectDesc" style="color:#94a3b8"></p>
+<div class="tabs">
+<button type="button" class="active" onclick="showTab('summary',this)">التلخيص</button>
+<button type="button" onclick="showTab('diagrams',this)">الأشكال والمخططات</button>
+<button type="button" onclick="showTab('exam',this)">الامتحان المؤقت</button></div>
+<div id="tab-summary"></div><div id="tab-diagrams" class="hidden"></div>
+<div id="tab-exam" class="hidden">
+<p style="color:#ffb400">80 سؤال: 75 اختياري + 5 مقالي | الوقت: ساعتين | عند انتهاء الوقت يتم التسليم تلقائياً ولا يمكن العودة</p>
+<button type="button" class="btn" id="startBtn">ابدأ الامتحان</button>
+<div id="examBox" class="hidden"></div><div id="resultBox" class="hidden"></div></div></div></div>
+<script>
+const SUBJECTS={
+bot:{ar:'النبات العام',en:'General Botany',summary:`<div class="q"><b style="color:#38bdf8">الخلية النباتية</b><p>• نواة، نوية، ريبوسومات، ER، جولجي، ليسوسومات، بلاستيدات، كلوروبلاست، ميتوكوندريا، فجوات.</p></div><div class="q"><b style="color:#38bdf8">الكائنات الدقيقة</b><p>• Prokaryotic: بكتيريا، بكتيريا زرقاء، Archaea<br>• Eukaryotic: فطريات، طحالب، بروتوزوا، ديدان</p></div><div class="q"><b style="color:#38bdf8">البكتيريا</b><p>• كبسولة تحمي من البلعمة والجفاف، أسواط للحركة، أشعار للالتصاق ونقل المادة الوراثية، جراثيم في الظروف الصعبة.</p></div><div class="q"><b style="color:#38bdf8">التصنيف</b><p>• النوع هو الوحدة الأساسية، ثم الجنس، العائلة، الرتبة، الصنف، الشعبة.</p></div>`,diagram:`<div class="q"><b>الخلية النباتية</b><p>جدار خلوي → غشاء → سيتوبلازم → نواة → كلوروبلاست → ميتوكوندريا → فجوة كبيرة</p></div>`},
+phys:{ar:'فسيولوجي وتشريح النبات',en:'Plant Physiology & Anatomy',summary:`<div class="q"><b style="color:#38bdf8">الأنسجة</b><p>• بارنشيمية، كولنشيمية، سكلرنشيمية.</p></div><div class="q"><b style="color:#38bdf8">الأنسجة الوعائية</b><p>• خشب Xylem: ينقل الماء والأملاح لأعلى<br>• لحاء Phloem: أنابيب غربالية + خلايا مرافقة - ينقل الغذاء الجاهز</p></div><div class="q"><b style="color:#38bdf8">الجذر</b><p>• ذو فلقتين: حزم قليلة 2-4، نخاع صغير، نمو ثانوي<br>• ذو فلقة: حزم كتيرة Polyarch، نخاع كبير، مفيش نمو ثانوي</p></div><div class="q"><b style="color:#38bdf8">النتح</b><p>• ثغري 80%، كيوتيكلي 3-30%، عديسي 0.1% - تبريد الورقة وزيادة الامتصاص</p></div>`,diagram:`<div class="q"><b>النقل</b><p>Phloem غذاء | Xylem ماء + أملاح</p></div>`},
+zoo:{ar:'حيوان عام',en:'General Zoology',summary:`<div class="q"><b style="color:#38bdf8">الخلية</b><p>• نظرية الخلية: Schleiden & Schwann 1838، Virchow 1855 كل خلية من خلية.<br>• غشاء: طبقتين فوسفوليبيد 50% + بروتين 45% + سكريات 5%.</p></div><div class="q"><b style="color:#38bdf8">العضيات</b><p>• RER بروتين، SER دهون، جولجي تغليف، ليسوسوم هضم، ميتوكوندريا طاقة.</p></div><div class="q"><b style="color:#38bdf8">الأنسجة</b><p>• طلائية، ضامة، عضلية، عصبية.</p></div><div class="q"><b style="color:#38bdf8">Plasmodium / Hydra / Ascaris</b><p>• ملاريا: أنثى أنوفليس → كبد 8 أيام → دم كل 48 ساعة.<br>• هيدرا: تماثل شعاعي، خلايا لاسعة.<br>• أسكارس: 15-60 سم، 200,000 بيضة/يوم.</p></div>`,diagram:`<div class="q"><b>الخلية الحيوانية</b><p>غشاء → سيتوبلازم → نواة → ميتوكوندريا → جولجي → ليسوسوم</p></div>`},
+math:{ar:'الرياضيات',en:'Mathematics',summary:`<div class="q"><b style="color:#38bdf8">خواص الأعداد</b><p>• الجمع تبديلي وتجميعي، الضرب تبديلي وتجميعي وتوزيعي، المحايد 0 و 1.</p></div><div class="q"><b style="color:#38bdf8">قوانين الأسس</b><p>• a^n x a^m = a^(n+m) ، a^-n = 1/a^n ، a^0 = 1</p></div><div class="q"><b style="color:#38bdf8">المعادلات والمصفوفات</b><p>• معادلة شرطية ومتطابقة، مصفوفة مربعة، قطرية، حل المعادلات الخطية.</p></div><div class="q"><b style="color:#38bdf8">التفاضل</b><p>• (c f)' = c f' ، (f+g)' = f'+g' ، (fg)' = f'g + fg'</p></div>`,diagram:`<div class="q"><b>مثال</b><p>y = x² → y' = 2x | ميل المماس = المشتقة عند النقطة</p></div>`},
+eng:{ar:'اللغة الإنجليزية للزراعة',en:'English for Agriculture',summary:`<div class="q"><b style="color:#38bdf8">مصطلحات زراعية</b><p>• Crop محصول، Soil تربة، Irrigation ري، Fertilizer سماد، Harvest حصاد، Pest آفة، Yield إنتاجية.</p></div><div class="q"><b style="color:#38bdf8">قواعد مهمة</b><p>• المضارع البسيط للحقائق، الماضي البسيط للأحداث المنتهية، المبني للمجهول في الوصف العلمي.</p></div><div class="q"><b style="color:#38bdf8">الترجمة العلمية</b><p>• ركز على المصطلح + الفعل، وترجم الجملة كاملة مش كلمة كلمة.</p></div>`,diagram:`<div class="q"><b>مثال</b><p>Photosynthesis = البناء الضوئي | Transpiration = النتح</p></div>`},
+cs:{ar:'الحاسب الآلي',en:'Computer Science',summary:`<div class="q"><b style="color:#38bdf8">أساسيات</b><p>• Hardware عتاد، Software برمجيات، CPU معالج، RAM ذاكرة مؤقتة، Storage تخزين.</p></div><div class="q"><b style="color:#38bdf8">البرمجيات والشبكات</b><p>• نظام تشغيل OS، تطبيقات، إنترنت، أمان، نسخ احتياطي.</p></div><div class="q"><b style="color:#38bdf8">في الزراعة</b><p>• تحليل بيانات، جداول، خرائط، ري ذكي، متابعة محاصيل.</p></div>`,diagram:`<div class="q"><b>مكونات الحاسب</b><p>Input → CPU → Output | Storage</p></div>`},
+chem:{ar:'الكيمياء',en:'Chemistry',summary:`<div class="q"><b style="color:#38bdf8">نظريات الأحماض والقواعد</b><p>• Arrhenius: الحمض يدي H+ في الماء، القاعدة تدي OH-<br>• Brønsted-Lowry: الحمض مانح بروتون، القاعدة مستقبلة بروتون<br>• Lewis: الحمض مستقبل زوج إلكترونات، القاعدة مانحة زوج إلكترونات</p></div><div class="q"><b style="color:#38bdf8">قوة الحمض pH و Ka و pKa</b><p>• pH = -log [H+] ، كلما زاد Ka قلت pKa وزادت قوة الحمض.<br>• pH 7 متعادل، أقل من 7 حمضي، أكبر من 7 قاعدي.</p></div><div class="q"><b style="color:#38bdf8">Hard & Soft Acids and Bases</b><p>• Hard صغير وشحنته عالية، Soft كبير وقابل للاستقطاب.<br>• Hard يحب Hard، و Soft يحب Soft.</p></div><div class="q"><b style="color:#38bdf8">الأحماض العضوية</b><p>• المجموعات الساحبة للإلكترونات بتزود الحموضة، والمانحة بتقللها.<br>• في الزراعة: pH التربة بيأثر على امتصاص العناصر والأسمدة.</p></div>`,diagram:`<div class="q"><b>مثال</b><p>HCl حمض قوي | NaOH قاعدة قوية | H2O ماء متعادل pH 7</p></div>`}
+};
+const BANKS={
+bot:[["النسيج المسؤول عن نقل الماء هو؟",["Phloem","Xylem","Epidermis","Collenchyma"],1],["عضية البناء الضوئي هي؟",["Mitochondria","Chloroplast","Ribosome","Lysosome"],1],["الوحدة الأساسية في التصنيف؟",["Genus","Species","Family","Order"],1],["الكبسولة في البكتيريا وظيفتها؟",["الحركة","الحماية من البلعمة","البناء الضوئي","التنفس"],1],["الأسواط Flagella وظيفتها؟",["الالتصاق","الحركة","التخزين","الحماية"],1]],
+phys:[["النسيج الذي ينقل الغذاء الجاهز؟",["Xylem","Phloem","Parenchyma","Epidermis"],1],["أنابيب غربالية توجد في؟",["Xylem","Phloem","Cortex","Pith"],1],["النتح الثغري نسبته؟",["10%","80%","0.1%","50%"],1],["جذر ذو فلقة واحدة حزمه؟",["قليلة","Polyarch كتيرة","2 فقط","مفيش"],1],["خلايا مرافقة مع؟",["Xylem","Phloem","Epidermis","Pith"],1]],
+zoo:[["بيت الطاقة في الخلية؟",["Golgi","Mitochondria","Nucleus","Ribosome"],1],["كل خلية من خلية قالها؟",["Schleiden","Virchow","Darwin","Mendel"],1],["ناقل الملاريا؟",["ذكر أنوفليس","أنثى أنوفليس","ذبابة","قراد"],1],["الهيدرا تماثلها؟",["ثنائي","شعاعي Radial","مفيش","حلزوني"],1],["الأسكارس طولها؟",["1 سم","15-60 سم","1 متر","2 مم"],1]],
+math:[["a^2 × a^3 = ؟",["a^5","a^6","a^1","a^0"],0],["a^0 = ؟",["0","1","a","-1"],1],["مشتقة x² = ؟",["x","2x","x²","0"],1],["(f+g)' = ؟",["f'+g'","f'g","f-g","0"],0],["المحايد الجمعي؟",["1","0","-1","2"],1]],
+eng:[["معنى Crop؟",["تربة","محصول","سماد","حصاد"],1],["معنى Irrigation؟",["حصاد","ري","تربة","آفة"],1],["معنى Harvest؟",["ري","حصاد","سماد","تربة"],1],["Photosynthesis معناها؟",["النتح","البناء الضوئي","التنفس","الهضم"],1],["معنى Soil؟",["محصول","تربة","ماء","هواء"],1]],
+cs:[["CPU هو؟",["ذاكرة","المعالج","شاشة","طابعة"],1],["RAM هي؟",["تخزين دائم","ذاكرة مؤقتة","معالج","شاشة"],1],["Hardware يعني؟",["برمجيات","عتاد","إنترنت","فيروس"],1],["OS يعني؟",["تطبيق","نظام تشغيل","متصفح","لعبة"],1],["Storage هو؟",["معالج","تخزين","شاشة","لوحة"],1]],
+chem:[["حسب Brønsted-Lowry الحمض هو؟",["مستقبل بروتون","مانح بروتون","مانح إلكترونات","مستقبل OH"],1],["pH 7 يعني؟",["حمضي","متعادل","قاعدي","ساخن"],1],["كلما زاد Ka فإن pKa؟",["تزيد","تقل","ثابتة","صفر"],1],["حسب Lewis القاعدة هي؟",["مستقبل إلكترونات","مانحة زوج إلكترونات","مانحة بروتون","مستقبلة H+"],1],["Hard Acid يحب؟",["Soft Base","Hard Base","ماء فقط","غاز"],1]]
+};
+const ESSAYS={
+bot:["ما الفرق بين الخلية النباتية والحيوانية؟|النباتية فيها جدار وكلوروبلاست وفجوة كبيرة، الحيوانية مفيهاش.","عرف النوع Species|مجموعة كائنات بتتشابه وبتتكاثر وتنتج نفس النوع.","ما وظيفة الكبسولة؟|حماية البكتيريا من البلعمة والجفاف.","ما الفرق بين Prokaryotic و Eukaryotic؟|الأولى مفيهاش نواة حقيقية، التانية فيها.","اذكر مكونات الخلية حقيقية النواة|نواة، ريبوسومات، ER، جولجي، ميتوكوندريا، فجوات."],
+phys:["ما الفرق بين الخشب واللحاء؟|الخشب ينقل الماء لأعلى، اللحاء ينقل الغذاء.","عرف النتح|فقد الماء على هيئة بخار من النبات.","ما أنواع النتح ونسبها؟|ثغري 80%، كيوتيكلي 3-30%، عديسي 0.1%.","قارن بين جذر ذو فلقتين وذو فلقة|فلقتين حزم قليلة ونمو ثانوي، فلقة حزم كتيرة ونخاع كبير.","ما وظيفة الخلايا المرافقة؟|تساعد الأنابيب الغربالية في نقل الغذاء."],
+zoo:["ما نظرية الخلية؟|كل الكائنات من خلايا، والخلية وحدة الحياة، وكل خلية من خلية.","ما وظيفة الميتوكوندريا؟|إنتاج الطاقة ATP.","عرف الملاريا ودورتها|طفيلي Plasmodium، أنثى أنوفليس، كبد 8 أيام ثم دم كل 48 ساعة.","ما الفرق بين RER و SER؟|RER بروتين، SER دهون وستيرويدات.","اذكر أنواع الأنسجة الأربعة|طلائية، ضامة، عضلية، عصبية."],
+math:["اذكر قوانين الأسس|a^n×a^m=a^(n+m) ، a^-n=1/a^n ، a^0=1.","عرف المعادلة التربيعية|معادلة درجتها 2 على صورة ax²+bx+c=0.","ما قاعدة مشتقة حاصل الضرب؟|(fg)'=f'g+fg'.","ما الفرق بين المعادلة الشرطية والمتطابقة؟|الشرطية تتحقق لقيم معينة، المتطابقة لكل القيم.","اذكر خواص الجمع والضرب|تبديلي، تجميعي، توزيعي، محايد."],
+eng:["ترجم: البناء الضوئي مهم للنبات|Photosynthesis is important for plants.","ما الفرق بين Crop و Harvest؟|Crop المحصول، Harvest الحصاد.","اذكر 5 مصطلحات زراعية بالإنجليزي|Soil, Irrigation, Fertilizer, Pest, Yield.","ترجم: الري يزيد الإنتاجية|Irrigation increases yield.","اكتب جملة بالمضارع البسيط عن الزراعة|Plants need water and sunlight."],
+cs:["ما الفرق بين Hardware و Software؟|Hardware عتاد ملموس، Software برامج.","ما وظيفة CPU؟|المعالجة والتحكم.","ما الفرق بين RAM و Storage؟|RAM مؤقتة، Storage دائم.","اذكر استخدامات الحاسب في الزراعة|تحليل بيانات، ري ذكي، متابعة محاصيل.","ما هو نظام التشغيل؟|برنامج يدير الحاسب والبرامج."],
+chem:["قارن بين نظريات الأحماض الثلاثة|Arrhenius H+/OH-، Brønsted مانح/مستقبل بروتون، Lewis مانح/مستقبل إلكترونات.","ما العلاقة بين Ka و pKa وقوة الحمض؟|كلما زاد Ka قلت pKa وزادت القوة.","عرف Hard & Soft Acids|Hard صغير عالي الشحنة، Soft كبير قابل للاستقطاب، Hard يحب Hard.","ما تأثير المجموعات الساحبة على الحموضة؟|بتزود الحموضة باستقرار القاعدة المرافقة.","ما أهمية pH في الزراعة؟|يؤثر على امتصاص العناصر ونمو النبات."]
+};
+let current='bot', timerInterval=null, seconds=7200, submitted=false, started=false;
+function enterSite(){
+  var input=document.getElementById('fullName');
+  var n=input.value.trim().replace(/\s+/g,' ');
+  var parts=n.split(' ').filter(function(x){return x.length>0
